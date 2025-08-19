@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Quote Request</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .admin-toggle {
+            margin-top: 20px;
+        }
+
+        .admin-toggle label {
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .form-section {
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            transition: opacity 0.3s;
+        }
+
+        .submit-btn:hover {
+            opacity: 0.9;
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .quotes-section {
+            padding: 40px;
+            border-top: 1px solid #eee;
+            background: #f8f9fa;
+        }
+
+        .quotes-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .filter-controls {
+            display: none;
+        }
+
+        .filter-controls.show {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quote-item {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .quote-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .quote-header h4 {
+            color: #333;
+            margin: 0;
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 15px;
+            color: white;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .status-pending {
+            background: #ffc107;
+        }
+
+        .status-reviewed {
+            background: #17a2b8;
+        }
+
+        .status-quoted {
+            background: #007bff;
+        }
+
+        .status-accepted {
+            background: #28a745;
+        }
+
+        .status-rejected {
+            background: #dc3545;
+        }
+
+        .admin-controls {
+            display: none;
+            margin-top: 10px;
+            gap: 10px;
+        }
+
+        .admin-controls.show {
+            display: flex;
+        }
+
+        .admin-controls select,
+        .admin-controls button {
+            padding: 5px 10px;
+            font-size: 12px;
+            border-radius: 3px;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .quote-details p {
+            margin: 5px 0;
+            color: #666;
+        }
+
+        .quote-details strong {
+            color: #333;
+        }
+
+        .loading {
+            text-align: center;
+            color: #666;
+            padding: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .quotes-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .quote-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Business Quote Request</h1>
+            <p>Get a personalized quote for your business needs</p>
+            <div class="admin-toggle">
+                <label>
+                    <input type="checkbox" id="adminToggle"> Admin View
+                </label>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h2>Request a Quote</h2>
+
+            <div id="message" class="message"></div>
+
+            <form id="quoteForm">
+                <div class="form-group">
+                    <label for="firstName">First Name *</label>
+                    <input type="text" id="firstName" name="firstName" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="lastName">Last Name *</label>
+                    <input type="text" id="lastName" name="lastName" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" name="phone">
+                </div>
+
+                <div class="form-group">
+                    <label for="company">Company Name *</label>
+                    <input type="text" id="company" name="company" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="businessType">Business Type *</label>
+                    <select id="businessType" name="businessType" required>
+                        <option value="">Select business type</option>
+                        <option value="Technology">Technology</option>
+                        <option value="Healthcare">Healthcare</option>
+                        <option value="Finance">Finance</option>
+                        <option value="Retail">Retail</option>
+                        <option value="Manufacturing">Manufacturing</option>
+                        <option value="Education">Education</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="message">Project Description *</label>
+                    <textarea id="message" name="message" placeholder="Please describe your project requirements..."
+                        required></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn">Submit Quote Request</button>
+            </form>
+        </div>
+
+        <div class="quotes-section">
+            <div class="quotes-header">
+                <h2>Quote Requests</h2>
+                <div id="filterControls" class="filter-controls">
+                    <label>Filter by Status:</label>
+                    <select id="statusFilter">
+                        <option value="all">All</option>
+                        <option value="pending">Pending</option>
+                        <option value="reviewed">Reviewed</option>
+                        <option value="quoted">Quoted</option>
+                        <option value="accepted">Accepted</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                </div>
+            </div>
+            <div id="quotesList" class="loading">Loading quotes...</div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3001/api';
+        let isAdmin = false;
+
+        // DOM elements
+        const adminToggle = document.getElementById('adminToggle');
+        const filterControls = document.getElementById('filterControls');
+        const statusFilter = document.getElementById('statusFilter');
+        const quoteForm = document.getElementById('quoteForm');
+        const messageDiv = document.getElementById('message');
+        const quotesList = document.getElementById('quotesList');
+
+        // Event listeners
+        adminToggle.addEventListener('change', toggleAdminView);
+        statusFilter.addEventListener('change', loadQuotes);
+        quoteForm.addEventListener('submit', submitQuote);
+
+        // Toggle admin view
+        function toggleAdminView() {
+            isAdmin = adminToggle.checked;
+            filterControls.classList.toggle('show', isAdmin);
+            loadQuotes();
+        }
+
+        // Show message
+        function showMessage(text, type) {
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type}`;
+            messageDiv.style.display = 'block';
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // Submit quote form
+        async function submitQuote(e) {
+            e.preventDefault();
+
+            const formData = new FormData(quoteForm);
+            const data = Object.fromEntries(formData);
+
+            const submitBtn = quoteForm.querySelector('.submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+
+            try {
+                const response = await fetch(`${API_URL}/quotes`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    showMessage('Quote request submitted successfully!', 'success');
+                    quoteForm.reset();
+                    loadQuotes();
+                } else {
+                    const error = await response.json();
+                    showMessage(error.error || 'Error submitting quote request', 'error');
+                }
+            } catch (error) {
+                showMessage('Error submitting quote request. Please try again.', 'error');
+                console.error('Error:', error);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Submit Quote Request';
+            }
+        }
+
+        // Load quotes
+        async function loadQuotes() {
+            try {
+                let url = `${API_URL}/quotes`;
+                const status = statusFilter.value;
+                if (status !== 'all' && isAdmin) {
+                    url += `/status/${status}`;
+                }
+
+                const response = await fetch(url);
+                const quotes = await response.json();
+
+                displayQuotes(quotes);
+            } catch (error) {
+                quotesList.innerHTML = '<p class="error">Error loading quotes</p>';
+                console.error('Error loading quotes:', error);
+            }
+        }
+
+        // Display quotes
+        function displayQuotes(quotes) {
+            if (quotes.length === 0) {
+                quotesList.innerHTML = '<p class="loading">No quote requests found.</p>';
+                return;
+            }
+
+            const quotesHTML = quotes.map(quote => `
+                <div class="quote-item">
+                    <div class="quote-header">
+                        <h4>${quote.firstName} ${quote.lastName} - ${quote.company}</h4>
+                        <span class="status-badge status-${quote.status || 'pending'}">
+                            ${(quote.status || 'pending').toUpperCase()}
+                        </span>
+                    </div>
+                    <div class="quote-details">
+                        <p><strong>Email:</strong> ${quote.email}</p>
+                        <p><strong>Phone:</strong> ${quote.phone || 'Not provided'}</p>
+                        <p><strong>Business Type:</strong> ${quote.businessType}</p>
+                        <p><strong>Message:</strong> ${quote.message}</p>
+                        <p><strong>Submitted:</strong> ${formatDate(quote.created_at)}</p>
+                        ${quote.updated_at && quote.updated_at !== quote.created_at ?
+                    `<p><strong>Updated:</strong> ${formatDate(quote.updated_at)}</p>` : ''}
+                    </div>
+                    <div class="admin-controls ${isAdmin ? 'show' : ''}">
+                        <select onchange="updateQuoteStatus('${quote.id}', this.value)">
+                            <option value="pending" ${quote.status === 'pending' ? 'selected' : ''}>Pending</option>
+                            <option value="reviewed" ${quote.status === 'reviewed' ? 'selected' : ''}>Reviewed</option>
+                            <option value="quoted" ${quote.status === 'quoted' ? 'selected' : ''}>Quoted</option>
+                            <option value="accepted" ${quote.status === 'accepted' ? 'selected' : ''}>Accepted</option>
+                            <option value="rejected" ${quote.status === 'rejected' ? 'selected' : ''}>Rejected</option>
+                        </select>
+                        <button class="delete-btn" onclick="deleteQuote('${quote.id}')">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+
+            quotesList.innerHTML = quotesHTML;
+        }
+
+        // Update quote status
+        async function updateQuoteStatus(quoteId, newStatus) {
+            try {
+                const response = await fetch(`${API_URL}/quotes/${quoteId}/status`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ status: newStatus })
+                });
+
+                if (response.ok) {
+                    loadQuotes();
+                } else {
+                    showMessage('Error updating quote status', 'error');
+                }
+            } catch (error) {
+                showMessage('Error updating quote status', 'error');
+                console.error('Error:', error);
+            }
+        }
+
+        // Delete quote
+        async function deleteQuote(quoteId) {
+            if (!confirm('Are you sure you want to delete this quote?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/quotes/${quoteId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    loadQuotes();
+                    showMessage('Quote deleted successfully', 'success');
+                } else {
+                    showMessage('Error deleting quote', 'error');
+                }
+            } catch (error) {
+                showMessage('Error deleting quote', 'error');
+                console.error('Error:', error);
+            }
+        }
+
+        // Format date
+        function formatDate(timestamp) {
+            if (!timestamp) return 'Unknown';
+            const date = new Date(timestamp > 10000000000 ? timestamp : timestamp * 1000);
+            return date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
+        }
+
+        // Load quotes on page load
+        loadQuotes();
+    </script>
+</body>
+
+</html>
